@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Users — Scamopedia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;        --card: #0f172a;
+      --border: #1f2937;    --text: #e5e7eb;
+      --muted: #9ca3af;     --accent: #00c6ff;
+      --danger: #f87171;    --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #0c162a 0%, #0b1220 100%);
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+    h1 { margin: 0 0 8px; font-weight: 700; }
+    nav a { color: var(--accent); text-decoration: none; margin-right: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    label { display: block; font-size: .9rem; color: var(--muted); margin: 8px 0 4px; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b1220; color: var(--text);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: .95rem; }
+    .msg { color: var(--ok); margin: 8px 0; }
+    .err { color: var(--danger); margin: 8px 0; }
+
+    /* Reusable buttons */
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      font-size: 14px;      /* same size for <a> and <button> */
+      line-height: 1.2;
+    }
+    .btn-blue { background: #38bdf8; color: #0b1220; }
+    .btn-blue:hover { background: #22c1ff; }
+    .btn-red { background: #f87171; color: #111; }
+    .btn-red:hover { background: #fb7185; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Users</h1>
+      <nav role="navigation" aria-label="Primary">
+        <p style="margin:0 0 20px">
+          <a href="/">Home</a> ·
+          <a href="/users/">Users</a> ·
+          <a href="/scams/">Scams</a> ·
+          <a href="/categories/">Categories</a>
+        </p>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <h2 style="margin-top:0">Add a user</h2>
+        {% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+        {% if error %}<div class="err">{{ error }}</div>{% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <label>Username</label>
+          <input name="username" required />
+          <label>Email</label>
+          <input name="email" type="email" />
+          <label>Password</label>
+          <input name="password" type="password" required minlength="8"/>
+          <div style="margin-top:12px">
+            <button type="submit" class="btn btn-blue">Create user</button>
+          </div>
+        </form>
+        <p style="color:var(--muted);margin-top:12px;font-size:.9rem">
+          Tip: this page writes directly to your database using Django (not the API).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">Existing users</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Username</th><th>Email</th><th>Joined</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.date_joined|date:"Y-m-d H:i" }}</td>
+                <td>
+                  <a href="{% url 'user_edit' u.id %}" class="btn btn-blue" style="margin-right:8px">Edit</a>
+                  <form method="post" action="{% url 'user_delete' u.id %}" style="display:inline" onsubmit="return confirm('Delete {{ u.username }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-red">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" style="color:var(--muted)">No users yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

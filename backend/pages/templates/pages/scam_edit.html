@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Edit Scam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1220; --card:#0f172a; --border:#1f2937;
+      --text:#e5e7eb; --muted:#9ca3af; --accent:#00c6ff; --danger:#f87171;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:var(--accent);text-decoration:none}
+    .wrap{max-width:820px;margin:40px auto;padding:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+    label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 6px}
+    input, textarea, select{
+      width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+      background:#0b1220;color:var(--text)
+    }
+    textarea{min-height:120px;resize:vertical}
+    .msg{color:#34d399;margin:8px 0}
+    .err{color:var(--danger);margin:8px 0}
+
+    /* Reusable buttons (shared across pages) */
+    .btn{
+      display:inline-block;text-decoration:none;cursor:pointer;
+      padding:8px 14px;border-radius:8px;border:1px solid var(--border);
+      font-weight:600;font-size:14px;line-height:1.2;
+    }
+    .btn-blue{background:#38bdf8;color:#0b1220}
+    .btn-blue:hover{background:#22c1ff}
+    .btn-red{background:#f87171;color:#111}
+    .btn-red:hover{background:#fb7185}
+    .btn-ghost{background:#111827;color:var(--text)}
+    .btn-ghost:hover{background:#0d1424}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="{% url 'scams_page' %}">← Back to Scams</a></p>
+
+    <div class="card">
+      <h2 style="margin-top:0">Edit Scam #{{ scam.id }}</h2>
+      {% if error %}<p class="err">{{ error }}</p>{% endif %}
+      {% if msg %}<p class="msg">{{ msg }}</p>{% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <label for="title">Title</label>
+        <input id="title" name="title" value="{{ scam.title }}" required />
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description">{{ scam.description }}</textarea>
+
+        <label for="scam_date">Date</label>
+        <input id="scam_date" name="scam_date" type="date" value="{{ scam.scam_date|date:'Y-m-d' }}" />
+
+        <label for="location">Location</label>
+        <input id="location" name="location" value="{{ scam.location }}" />
+
+        <label for="categories">Categories (hold Cmd/Ctrl to select multiple)</label>
+        <select id="categories" name="categories" multiple size="6">
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if c in scam.categories.all %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+
+        <div style="margin-top:14px">
+          <button type="submit" class="btn btn-blue">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
