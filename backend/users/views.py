@@ -7,26 +7,27 @@ from .serializers import UserSerializer, RegisterSerializer
 
 class UserListView(generics.ListAPIView):
     """
-    API endpoint that allows all users to be listed.
+    List all users.
     """
     queryset = User.objects.all().order_by("id")
     serializer_class = UserSerializer
-    permission_classes = [permissions.AllowAny]
+    # Only authenticated users should see the full user list
+    permission_classes = [permissions.IsAuthenticated]
 
 
-class UserDetailView(generics.RetrieveAPIView):
+class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
     """
-    API endpoint that allows a single user to be retrieved by ID.
+    Retrieve, update or delete a single user by ID.
     """
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
 
 class RegisterUserView(generics.CreateAPIView):
     """
-    API endpoint that allows new users to register.
+    Register a new user.
     """
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
-    authentication_classes = []  # No CSRF/auth required for API clients
+    authentication_classes = [] 

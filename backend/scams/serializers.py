@@ -1,132 +1,137 @@
-# scams/serializers.py
 from rest_framework import serializers
-from .models import Scam, ScamCategory, Comment, Like
+from django.contrib.auth import get_user_model
+
+from .models import (
+    ScamCategory,
+    Scam,
+    ScamCategoryAssociation,
+    Comment,
+    Like
+)
+
+User = get_user_model()
 
 
-# --- Categories ---------------------------------------------------------------
-
+# -----------------------------
+# Scam Category
+# -----------------------------
 class ScamCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ScamCategory
         fields = ["id", "name"]
 
 
-# --- Comments -----------------------------------------------------------------
-
+# -----------------------------
+# Comment (Nested Replies)
+# -----------------------------
 class CommentSerializer(serializers.ModelSerializer):
-    # Read-only convenience for UI
-    user_name = serializers.CharField(source="user.username", read_only=True)
+    user = serializers.StringRelatedField(read_only=True)
+    replies = serializers.SerializerMethodField()
 
     class Meta:
         model = Comment
         fields = [
             "id",
-            "user",           # kept for completeness (read-only)
-            "user_name",      # read-only
-            "scam",
+            "user",
             "content",
-            "parent_comment",
             "created_at",
+            "parent_comment",
+            "replies",
         ]
-        read_only_fields = ["user", "created_at"]
 
-    def validate(self, attrs):
-        """
-        Ensure parent_comment (if provided) belongs to the same scam.
-        """
-        parent = attrs.get("parent_comment")
-        scam = attrs.get("scam") or getattr(self.instance, "scam", None)
-        if parent and scam and parent.scam_id != scam.id:
-            raise serializers.ValidationError(
-                {"parent_comment": "Parent comment must reference the same scam."}
-            )
-        return attrs
-
-    def create(self, validated_data):
-        """
-        Attach the authenticated user automatically (if available).
-        """
-        request = self.context.get("request")
-        if request and request.user and request.user.is_authenticated:
-            validated_data["user"] = request.user
-        return super().create(validated_data)
+    def get_replies(self, obj):
+        # Recursive serializer for nested replies
+        replies = obj.replies.all()
+        return CommentSerializer(replies, many=True).data
 
 
-# --- Scams --------------------------------------------------------------------
+# -----------------------------
+# Like
+# -----------------------------
+class LikeSerializer(serializers.ModelSerializer):
+    user = serializers.StringRelatedField(read_only=True)
 
+    class Meta:
+        model = Like
+        fields = ["id", "user", "created_at"]
+
+
+# -----------------------------
+# ScamCategoryAssociation (Optional)
+# -----------------------------
+class ScamCategoryAssociationSerializer(serializers.ModelSerializer):
+    category = ScamCategorySerializer()
+
+    class Meta:
+        model = ScamCategoryAssociation
+        fields = ["id", "category"]
+
+
+# -----------------------------
+# Scam
+# -----------------------------
 class ScamSerializer(serializers.ModelSerializer):
-    # Read-only convenience for UI
-    user_name = serializers.CharField(source="user.username", read_only=True)
-
-    # Read: nested categories
+    user = serializers.StringRelatedField(read_only=True)
     categories = ScamCategorySerializer(many=True, read_only=True)
-
-    # Write: category IDs -> categories M2M
     category_ids = serializers.PrimaryKeyRelatedField(
+        queryset=ScamCategory.objects.all(),
         many=True,
         write_only=True,
-        queryset=ScamCategory.objects.all(),
-        source="categories",   # maps onto the M2M field
-        help_text="List of category IDs."
+        required=False
     )
 
-    # Read-only extras
     comments = CommentSerializer(many=True, read_only=True)
-    likes_count = serializers.IntegerField(source="likes.count", read_only=True)
+    likes_count = serializers.SerializerMethodField()
+    user_has_liked = serializers.SerializerMethodField()
 
     class Meta:
         model = Scam
         fields = [
             "id",
-            "user",           # kept (read-only)
-            "user_name",
+            "user",
             "title",
             "description",
             "scam_date",
             "location",
             "created_at",
-            "categories",     # read-only detailed categories
-            "category_ids",   # write-only list of IDs
+            "categories",
+            "category_ids",
             "comments",
             "likes_count",
+            "user_has_liked",
         ]
-        read_only_fields = ["user", "created_at", "comments", "likes_count"]
+
+    def get_likes_count(self, obj):
+        return obj.likes.count()
+
+    def get_user_has_liked(self, obj):
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            return obj.likes.filter(user=request.user).exists()
+        return False
 
     def create(self, validated_data):
-        """
-        Support write via `category_ids` (as `categories` in validated_data)
-        and auto-attach request.user when authenticated.
-        """
-        # Pull categories passed via category_ids (source="categories")
-        categories = validated_data.pop("categories", [])
-        request = self.context.get("request")
-        if request and request.user and request.user.is_authenticated:
-            validated_data["user"] = request.user
-
+        category_ids = validated_data.pop("category_ids", [])
         scam = Scam.objects.create(**validated_data)
-        if categories:
-            scam.categories.set(categories)
+
+        # Connect categories via the through table
+        for cat in category_ids:
+            ScamCategoryAssociation.objects.create(scam=scam, category=cat)
+
         return scam
 
     def update(self, instance, validated_data):
-        """
-        Allow updating scalar fields and categories in one go.
-        """
-        categories = validated_data.pop("categories", None)
+        category_ids = validated_data.pop("category_ids", None)
+
+        # Update basic fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
-        if categories is not None:
-            instance.categories.set(categories)
+
+        # If categories provided, replace associations
+        if category_ids is not None:
+            ScamCategoryAssociation.objects.filter(scam=instance).delete()
+            for cat in category_ids:
+                ScamCategoryAssociation.objects.create(scam=instance, category=cat)
+
         return instance
-
-
-# --- Optional: Like serializer (handy if you later expose likes) --------------
-
-class LikeSerializer(serializers.ModelSerializer):
-    user_name = serializers.CharField(source="user.username", read_only=True)
-
-    class Meta:
-        model = Like
-        fields = ["id", "user", "user_name", "scam", "created_at"]
-        read_only_fields = ["user", "created_at"]

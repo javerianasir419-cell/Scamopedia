@@ -1,0 +1,359 @@
+/* /frontend/src/index.css */
+
+/* --- 1. Global & Body --- */
+body {
+    background-color: #0d1117; /* Dark Navy Blue Background */
+    color: lightgray;
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.App {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    text-align: center;
+}
+
+/* For the initial loading screen in App.js */
+.loading-container {
+    color: white;
+    text-align: center;
+    padding-top: 40vh;
+    font-size: 1.2em;
+}
+
+/* --- 2. Header Component --- */
+.main-header-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #1c1c1c; 
+    border-bottom: 1px solid #333;
+    width: 100%;
+    box-sizing: border-box; 
+}
+
+.header-logo-area {
+    flex: 1; 
+}
+
+.header-auth-controls {
+    display: flex;
+    align-items: center;
+}
+
+.header-link {
+    color: #007bff; 
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: bold;
+    font-size: 1em;
+}
+
+.header-logout-button {
+    background-color: #dc3545; /* Red */
+    color: white; 
+    border: none; 
+    padding: 5px 10px; 
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+/* --- 3. Home Page --- */
+.home-page-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    padding: 20px;
+    min-height: calc(100vh - 70px); /* Adjust 70px if header height changes */
+}
+
+.home-title-block {
+    text-align: center;
+}
+
+.home-nav-button {
+    background-color: #007bff; 
+    color: white; 
+    border: none; 
+    padding: 12px 25px;
+    margin: 0 10px; 
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 1.1em;
+    font-weight: bold;
+}
+
+/* --- 4. Login/Register Pages --- */
+.page-container {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.content-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+    width: 100%;
+    max-width: 980px;
+}
+
+.logo-column {
+    flex: 1;
+    text-align: left;
+}
+
+.form-column {
+    flex: 1;
+    max-width: 400px;
+}
+
+.logo-title {
+    font-size: 3.5em;
+    color: #007bff;
+    margin: 0;
+}
+
+.logo-subtitle {
+    font-size: 1.5em;
+    color: lightgray;
+}
+
+.form-container {
+    background-color: #161b22; 
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* --- 5. Form & Input Styling (Global) --- */
+.form-container-dark {
+    background-color: #1c1c1c; 
+    padding: 20px; 
+    border-radius: 8px; 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    margin-bottom: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-title {
+    color: #007bff; 
+    border-bottom: 2px solid #555;
+    padding-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    text-align: left;
+}
+
+.input-group {
+    margin-bottom: 15px;
+    text-align: left; 
+}
+
+.input-label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: lightgray;
+    text-align: left;
+}
+
+/* Input for Add/Edit forms */
+.styled-input {
+    width: 100%;
+    padding: 10px;
+    background-color: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 1em;
+}
+
+/* Input for Login/Register page */
+.styled-input-login {
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 15px;
+    font-size: 1em;
+    background-color: #0d1117; 
+    border: 1px solid #30363d;  
+    color: white;
+    border-radius: 6px;
+    box-sizing: border-box; 
+    font-family: inherit;
+}
+
+.styled-input:focus,
+.styled-input-login:focus,
+.styled-textarea:focus,
+.styled-date-input:focus,
+.styled-select-multi:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+.styled-textarea {
+    width: 100%;
+    padding: 10px;
+    background-color: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 1em;
+}
+
+.styled-date-input {
+    padding: 10px;
+    background-color: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+    box-sizing: border-box;
+    width: 200px; 
+    text-align: left;
+    font-family: inherit;
+    font-size: 1em;
+}
+
+.styled-select-multi {
+    width: 100%;
+    padding: 5px;
+    background-color: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+    box-sizing: border-box;
+    height: 100px; 
+}
+
+/* --- 6. Button Styling (Global) --- */
+.btn {
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 1em;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 1.2em;
+    color: white;
+    background-color: #007bff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-save {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-cancel {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-edit {
+    background-color: #007bff;
+    color: white;
+    padding: 8px 12px;
+    font-size: 0.9em;
+    margin-right: 5px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+    padding: 8px 12px;
+    font-size: 0.9em;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* --- 7. List & Table Pages (Users, Scams, Categories) --- */
+.list-page-container {
+    width: 80%;
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+.list-container {
+    background-color: #1c1c1c; 
+    padding: 20px; 
+    border-radius: 8px; 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.list-title {
+    color: #007bff;
+    border-bottom: 2px solid #555;
+    padding-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    text-align: center;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    color: white;
+    text-align: left;
+}
+
+.data-table th {
+    border-bottom: 1px solid #007bff;
+    padding: 12px 15px;
+    text-align: left;
+    background-color: #161b22;
+}
+
+/* Center-align specific table columns */
+.data-table .th-center,
+.data-table .td-center {
+    text-align: center;
+}
+
+.data-table tr {
+    border-bottom: 1px solid #333;
+}
+
+.data-table td {
+    padding: 10px 15px;
+    vertical-align: middle;
+}

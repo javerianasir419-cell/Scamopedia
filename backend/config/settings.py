@@ -7,6 +7,8 @@ Docs:
 """
 
 from pathlib import Path
+import os
+from datetime import timedelta
 
 # -------------------------------------------------------------------
 # Paths
@@ -16,12 +18,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # -------------------------------------------------------------------
 # Core settings
 # -------------------------------------------------------------------
-SECRET_KEY = "django-insecure-y8b59-g^!&xtkt4u6hasfkh2livduwe%@lct(($uq069f@4d*t"  # ⚠️ replace in production
+# ⚠️ Make sure to replace this with an environment variable in production!
+SECRET_KEY = "django-insecure-y8b59-g^!&xtkt4u6hasfkh2livduwe%@lct(($uq069f@4d*t"
 DEBUG = True
-ALLOWED_HOSTS: list[str] = []  # e.g. ["127.0.0.1", "localhost", "your-domain.com"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 # -------------------------------------------------------------------
-# Apps
+# Installed apps
 # -------------------------------------------------------------------
 INSTALLED_APPS = [
     # Django
@@ -39,14 +42,17 @@ INSTALLED_APPS = [
 
     # Third-party
     "rest_framework",
+    "rest_framework_simplejwt", # For JWT authentication
+    "corsheaders",
 ]
 
 # -------------------------------------------------------------------
-# Middleware / URLConf / WSGI
+# Middleware
 # -------------------------------------------------------------------
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",  # Must be before CommonMiddleware
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -63,7 +69,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],  # add BASE_DIR / "templates" if you create a global templates dir
+        "DIRS": [BASE_DIR / "templates"],  # Global templates
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -87,6 +93,51 @@ DATABASES = {
 }
 
 # -------------------------------------------------------------------
+# Authentication
+# -------------------------------------------------------------------
+AUTH_USER_MODEL = "users.User"
+
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        # Default to read-only for unauthenticated users
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+    ],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        # Use JWT as the primary auth method for the API
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        # SessionAuth is good to keep for browsing the Admin panel
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+}
+
+# SimpleJWT settings for your React app
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
+}
+
+# -------------------------------------------------------------------
+# CORS (for React dev)
+# -------------------------------------------------------------------
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",  # Vite default
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",  # Your React app's address
+    "http://127.0.0.1:3000",
+]
+CORS_ALLOW_CREDENTIALS = True
+
+# CSRF (so browser POSTs from your dev frontend work when needed)
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+# -------------------------------------------------------------------
 # Password validation
 # -------------------------------------------------------------------
 AUTH_PASSWORD_VALIDATORS = [
@@ -107,23 +158,13 @@ USE_TZ = True
 # -------------------------------------------------------------------
 # Static files
 # -------------------------------------------------------------------
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [
+    BASE_DIR / "static"
+]
+STATIC_ROOT = BASE_DIR / "staticfiles" # For production collection
 
 # -------------------------------------------------------------------
 # Defaults
 # -------------------------------------------------------------------
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-AUTH_USER_MODEL = "users.User"
-
-# -------------------------------------------------------------------
-# DRF
-# -------------------------------------------------------------------
-REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
-    ],
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
-        "rest_framework.authentication.BasicAuthentication",
-    ],
-}

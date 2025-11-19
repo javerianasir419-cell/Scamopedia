@@ -1,4 +1,3 @@
-# scams/models.py
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -28,7 +27,6 @@ class Scam(models.Model):
     location = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # Through table keeps your explicit association model.
     categories = models.ManyToManyField(
         ScamCategory,
         through="ScamCategoryAssociation",
@@ -83,7 +81,7 @@ class Comment(models.Model):
         ordering = ("-created_at",)
 
     def __str__(self) -> str:
-        uname = getattr(self.user, "username", "unknown")
+        uname = getattr(self.user, "username", "unknown") if self.user else "deleted_user"
         return f"Comment by {uname} on {self.scam!s}"
 
 
@@ -110,5 +108,5 @@ class Like(models.Model):
         ordering = ("-created_at",)
 
     def __str__(self) -> str:
-        uname = getattr(self.user, "username", "unknown")
+        uname = getattr(self.user, "username", "unknown") if self.user else "deleted_user"
         return f"Like({uname} → {self.scam!s})"

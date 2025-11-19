@@ -1,4 +1,5 @@
-# scams/views.py
+# /backend/scams/views.py
+
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
@@ -24,18 +25,16 @@ class ScamListCreateView(generics.ListCreateAPIView):
         .order_by("-created_at")
     )
     serializer_class = ScamSerializer
-    permission_classes = [permissions.AllowAny]  # tighten later
+    # Only authenticated users can create scams
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly] 
 
     def perform_create(self, serializer):
-        # TEMP: attach request.user if logged in, otherwise None.
-        # Replace with: serializer.save(user=self.request.user) after adding auth.
-        first_user = self.request.user if self.request.user.is_authenticated else None
-        serializer.save(user=first_user)
+                serializer.save(user=self.request.user)
 
 
-class ScamDetailView(generics.RetrieveAPIView):
+class ScamDetailView(generics.RetrieveUpdateDestroyAPIView): 
     """
-    Retrieve a single scam.
+    Retrieve, update, or delete a single scam.
     """
     queryset = (
         Scam.objects
@@ -43,7 +42,8 @@ class ScamDetailView(generics.RetrieveAPIView):
         .prefetch_related("categories", "comments", "likes")
     )
     serializer_class = ScamSerializer
-    permission_classes = [permissions.AllowAny]
+    # Only logged-in users can modify scams
+    permission_classes = [permissions.IsAuthenticated] 
 
 
 # --- Categories ---
@@ -53,7 +53,7 @@ class CategoryListView(generics.ListAPIView):
     """
     queryset = ScamCategory.objects.all().order_by("name")
     serializer_class = ScamCategorySerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
 
 class CategoryCreateView(generics.CreateAPIView):
@@ -62,16 +62,16 @@ class CategoryCreateView(generics.CreateAPIView):
     """
     queryset = ScamCategory.objects.all()
     serializer_class = ScamCategorySerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
 
-class CategoryDetailView(generics.RetrieveAPIView):
+class CategoryDetailView(generics.RetrieveUpdateDestroyAPIView): 
     """
-    Retrieve a single scam category by ID.
+    Retrieve, update, or delete a single scam category by ID.
     """
     queryset = ScamCategory.objects.all()
     serializer_class = ScamCategorySerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
 
 # --- Comments (list + create under a scam) ---
@@ -82,7 +82,7 @@ class CommentListCreateView(generics.ListCreateAPIView):
       - POST: create a comment for that scam
     """
     serializer_class = CommentSerializer
-    permission_classes = [permissions.AllowAny]  # tighten later
+    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         return (
@@ -93,28 +93,21 @@ class CommentListCreateView(generics.ListCreateAPIView):
         )
 
     def perform_create(self, serializer):
+        # Ensure comments are also linked to the user
         scam = get_object_or_404(Scam, pk=self.kwargs["scam_id"])
-        user = self.request.user if self.request.user.is_authenticated else None
-        serializer.save(scam=scam, user=user)
+        serializer.save(scam=scam, user=self.request.user)
 
 
 # --- Like toggle ---
 class ToggleLikeView(APIView):
     """
-    Toggle like for a scam. Requires authentication (currently relaxed).
+    Toggle like for a scam. Requires authentication.
     """
-    permission_classes = [permissions.AllowAny]  # tighten later
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, scam_id):
         scam = get_object_or_404(Scam, pk=scam_id)
-        user = request.user if request.user.is_authenticated else None
-
-        if not user:
-            # Like model requires a user; return 401 for now.
-            return Response(
-                {"detail": "Login required to like."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+        user = request.user 
 
         like, created = Like.objects.get_or_create(user=user, scam=scam)
         if not created:
